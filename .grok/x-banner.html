@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  html, body { margin: 0; padding: 0; background: #1a120c; }
+  svg { display: block; }
+  text { font-family: "Liberation Sans", sans-serif; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="264" viewBox="0 0 1200 264">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6e341c"/>
+      <stop offset="0.55" stop-color="#e4b23c"/>
+      <stop offset="1" stop-color="#f4ead7"/>
+    </linearGradient>
+    <linearGradient id="goldType" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff4d4"/>
+      <stop offset="0.45" stop-color="#e4b23c"/>
+      <stop offset="1" stop-color="#c4891e"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="264" fill="url(#sky)"/>
+  <circle cx="860" cy="46" r="36" fill="#f4ead7"/>
+  <circle cx="860" cy="46" r="58" fill="#f4ead7" opacity="0.25"/>
+
+  <path d="M620 92 L700 48 L790 86 L900 40 L1000 78 L1100 36 L1200 70 L1200 150 L620 150 Z" fill="#8c3d22"/>
+  <path d="M640 90 L720 54 L810 88 L910 50 L1010 82 L1120 46 L1200 74 L1200 118 L640 130 Z" fill="#24180f"/>
+  <g fill="#e4b23c">
+    <rect x="980" y="70" width="16" height="12" rx="1"/>
+    <rect x="1004" y="70" width="16" height="12" rx="1" opacity="0.5"/>
+    <rect x="1028" y="70" width="16" height="12" rx="1"/>
+    <rect x="1052" y="86" width="16" height="12" rx="1" opacity="0.45"/>
+    <rect x="1076" y="86" width="16" height="12" rx="1"/>
+  </g>
+
+  <path d="M0 148 L1200 132 L1200 264 L0 264 Z" fill="#8a6b52"/>
+  <path d="M0 168 L1200 150 L1200 264 L0 264 Z" fill="#6d5340"/>
+
+  <!-- sari-sari, right of center, scenery only -->
+  <rect x="690" y="118" width="120" height="70" fill="#24180f"/>
+  <path d="M678 118 L822 106 L822 128 L678 138 Z" fill="#e4b23c"/>
+  <rect x="706" y="136" width="86" height="22" fill="#8c3d22"/>
+  <g fill="#f4ead7">
+    <rect x="714" y="140" width="8" height="14"/>
+    <rect x="728" y="140" width="8" height="14" fill="#e4b23c"/>
+    <rect x="742" y="140" width="8" height="14"/>
+    <rect x="756" y="140" width="8" height="14" fill="#1a120c"/>
+    <rect x="770" y="140" width="8" height="14" fill="#e4b23c"/>
+  </g>
+
+  <!-- jeepney on the right, chrome and red -->
+  <path d="M860 128 h230 c28 0 48 14 52 34 v28 H848 v-28 c2-20 6-34 12-34 Z" fill="#b43222"/>
+  <path d="M878 138 h196 c18 0 32 8 36 18 v10 H868 v-10 c2-10 6-18 10-18 Z" fill="#f4ead7"/>
+  <g fill="#8c3d22">
+    <rect x="888" y="144" width="28" height="16" rx="2"/>
+    <rect x="922" y="144" width="28" height="16" rx="2"/>
+    <rect x="956" y="144" width="28" height="16" rx="2"/>
+    <rect x="990" y="144" width="28" height="16" rx="2"/>
+    <rect x="1024" y="144" width="22" height="16" rx="2"/>
+  </g>
+  <path d="M856 176 h290" stroke="#e4b23c" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="910" cy="204" r="16" fill="#1a120c"/>
+  <circle cx="910" cy="204" r="7" fill="#e4b23c"/>
+  <circle cx="1088" cy="204" r="16" fill="#1a120c"/>
+  <circle cx="1088" cy="204" r="7" fill="#e4b23c"/>
+
+  <!-- running kids in the right half / lower street, not under the title -->
+  <g>
+    <path d="M760 168 L742 206" stroke="#3a2418" stroke-width="6" stroke-linecap="round"/>
+    <path d="M778 170 L804 206" stroke="#3a2418" stroke-width="6" stroke-linecap="round"/>
+    <path d="M754 156 Q752 176 768 180 Q786 176 780 154 Z" fill="#e4b23c"/>
+    <circle cx="774" cy="146" r="11" fill="#c4845a"/>
+    <path d="M764 146 Q768 132 780 134 Q792 136 788 148 Q776 138 766 144 Z" fill="#1a120c"/>
+    <path d="M768 160 L746 150" stroke="#c4845a" stroke-width="5" stroke-linecap="round"/>
+    <path d="M782 158 L808 142" stroke="#c4845a" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g>
+    <path d="M1160 156 L1140 202" stroke="#3a2418" stroke-width="6" stroke-linecap="round"/>
+    <path d="M1178 158 L1204 198" stroke="#3a2418" stroke-width="6" stroke-linecap="round"/>
+    <path d="M1154 146 Q1152 168 1170 172 Q1188 166 1182 144 Z" fill="#f4ead7"/>
+    <circle cx="1174" cy="134" r="11" fill="#a86b45"/>
+    <path d="M1164 134 Q1168 120 1180 122 Q1192 124 1188 136 Q1176 126 1166 132 Z" fill="#24180f"/>
+  </g>
+
+  <!-- title plate: left half, sitting high, clear of the bottom fifth -->
+  <path d="M36 28 L92 16 150 30 214 14 280 32 350 12 420 30 500 16
+           L522 46 534 150 492 176 400 164 300 184 200 166 110 182 48 168
+           L28 120 Z" fill="#1a120c" stroke="#e4b23c" stroke-width="5"/>
+  <path d="M96 172 H420" stroke="#b43222" stroke-width="5" stroke-linecap="round"/>
+
+  <text x="270" y="86" text-anchor="middle" font-size="52" font-weight="700"
+        fill="#f4ead7" stroke="#1a120c" stroke-width="8" paint-order="stroke"
+        letter-spacing="2">MATAYA</text>
+  <text x="270" y="146" text-anchor="middle" font-size="72" font-weight="700"
+        fill="url(#goldType)" stroke="#24180f" stroke-width="9" paint-order="stroke"
+        letter-spacing="3">TAYA</text>
+</svg>
+</body>
+</html>

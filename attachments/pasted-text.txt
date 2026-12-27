@@ -1,0 +1,37 @@
+NEXT DEVELOPMENT TARGET – MATAYA TAYA
+
+Continue development from the current project. Do not restart or replace the existing game.
+
+PRIORITY 1 – REALISTIC 3D CHARACTERS
+
+- Add fully modeled, realistic rigged GLB characters.
+- Include proper skeletons and skinning.
+- Add idle, walking, running, jumping, turning and tagging animations.
+- Include realistic Filipino-inspired character designs.
+- No placeholder characters.
+
+PRIORITY 2 – REALISTIC 3D WORLD
+
+- Build a detailed Filipino urban environment.
+- Add realistic houses, sari-sari stores, roads, sidewalks, jeepneys, tricycles and motorcycles.
+- Use high-quality PBR textures, realistic lighting, shadows and environmental details.
+
+PRIORITY 3 – PERFORMANCE
+
+- Optimize graphics for Android and PC.
+- Add graphics quality settings.
+- Maintain smooth gameplay and responsive controls.
+
+PRIORITY 4 – BUILD AND TEST
+
+- Resolve dependency installation timeouts.
+- Install all required dependencies successfully.
+- Run and fix the production build.
+- Test browser gameplay on PC.
+- Test mobile gameplay on Android.
+- Configure Capacitor and generate a working Android APK.
+
+IMPORTANT:
+Do not report a feature as completed unless it has actually been implemented and tested. Prioritize realistic 3D graphics and playable gameplay over adding unnecessary features.
+
+At the end, provide a completion report listing finished features, unfinished features, build results, and APK availability.
