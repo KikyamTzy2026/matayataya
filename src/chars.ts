@@ -6,8 +6,8 @@ export const CHARS:[string,number,string,string,string,string][] = [
 ['Trendy Girl',1,'#c62828','#26262c','#eeeeee',''],['Gym Boy',0,'#111114','#202024','#999999','shades'],['Student Boy',0,'#e9eef5','#1b2236','#eeeeee','pack shades'],['Drip Boy',0,'#d8d8de','#202024','#eeeeee','cap pack']]
 const cache = new Map<string,THREE.Material>()
 const mat = (c:string) => cache.get(c) ?? cache.set(c,new THREE.MeshStandardMaterial({ color:c, roughness:.75 })).get(c)!
-export function body(i:number) {
-  const [,fem,top,bot,shoe,x] = CHARS[i] ?? CHARS[0], g = new THREE.Group(), legs:THREE.Object3D[] = [], skin='#b97c52', hair=i===6?'#4a2c1c':'#121014'
+export function body(i:number, tint='') {
+  const [,fem,base,bot,shoe,x] = CHARS[i] ?? CHARS[0], g = new THREE.Group(), legs:THREE.Object3D[] = [], top=tint||base, skin='#b97c52', hair=i===6?'#4a2c1c':'#121014'
   const add = (geo:THREE.BufferGeometry,c:string,px:number,py:number,pz:number,p:THREE.Object3D=g) => { const m=new THREE.Mesh(geo,mat(c)); m.position.set(px,py,pz); m.castShadow=true; p.add(m); return m }
   const cap = (r:number,l:number) => new THREE.CapsuleGeometry(r,l,4,10), cube = (a:number,b:number,c:number) => new THREE.BoxGeometry(a,b,c)
   add(cap(fem?.19:.23,.42),top,0,1.08,0); add(new THREE.SphereGeometry(.23,20,16),skin,0,1.62,0)
