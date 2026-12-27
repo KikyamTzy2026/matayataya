@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import type { Room } from './net'
-export const input = { keys:new Set<string>() }
+import { body } from './chars'
+import { edsa } from './edsa'
+export const input = { keys:new Set<string>(), sound:true, sens:1, target:'', score:0 }
 type Box = { x:number; z:number; w:number; d:number; h:number; y0:number }
 
 function canvasTex(draw:(g:CanvasRenderingContext2D)=>void, w=256, h=256) {
@@ -56,11 +58,11 @@ export function startGame(canvas:HTMLCanvasElement, room:Room) {
   for (const z of [-20,20]) add(new THREE.BoxGeometry(9,.08,3),'#8b5e34',44,.06,z)
   // damo at bundok
   const grass = new THREE.InstancedMesh(new THREE.ConeGeometry(.07,.45,3), mat('#5f8f32'), 3500), o3 = new THREE.Object3D()
-  for (let i=0;i<3500;i++) { const gx=Math.random()*108-54; o3.position.set(Math.abs(gx-44)<4.5?gx-10:gx,.2,Math.random()*108-54); o3.updateMatrix(); grass.setMatrixAt(i,o3.matrix) }
+  for (let i=0;i<3500;i++) { const gx=Math.random()*108-54; o3.position.set(Math.abs(gx-44)<4.5?gx-10:gx<-35?gx+30:gx,.2,Math.random()*108-54); o3.updateMatrix(); grass.setMatrixAt(i,o3.matrix) }
   scene.add(grass)
   for (let i=0;i<36;i++) { const a=i/36*Math.PI*2; add(new THREE.DodecahedronGeometry(11+i%3*3,1),'#77736a',Math.cos(a)*74,2,Math.sin(a)*74) }
   for (const x of [-7.5,7.5]) { for (const z of [-24,-8,8,24]) block(x,z,.3,6,.3,'#5b4a3a'); for (const y of [5.6,5.9]) add(new THREE.BoxGeometry(.03,.03,48),'#222222',x,y,0) }
-  for (const [x,z] of [[-28,-44],[28,-42],[-27,40],[28,42],[-45,0],[-48,25],[-45,-30],[50,10],[51,-35],[38,32],[9,40],[-10,-44],[0,48],[17,48]]) {
+  for (const [x,z] of [[-28,-44],[28,-42],[-27,40],[28,42],[50,10],[51,-35],[38,32],[9,40],[-10,-44],[0,48],[17,48]]) {
     block(x,z,.5,6.5,.5,'#7a5c3e')
     for (let i=0;i<7;i++){ const a=i*.9, leaf=add(new THREE.ConeGeometry(.55,3.4,4),'#3f7a2e',x+Math.cos(a)*1.4,6.4,z+Math.sin(a)*1.4); leaf.scale.z=.15; leaf.rotation.set(0,-a,Math.PI/2+.3,'YXZ') }
   }
@@ -69,31 +71,20 @@ export function startGame(canvas:HTMLCanvasElement, room:Room) {
   for (const [x,z,w,d] of [[0,-55,112,1],[0,55,112,1],[-55,0,1,112],[55,0,1,112]]) block(x,z,w,3.5,d,'#8d8d86')
 
   const others = new Map<string,{ g:THREE.Group; legs:THREE.Object3D[]; step:number; tag:THREE.Sprite }>()
-  const makeBody = (name:string, color:string) => {
-    const g = new THREE.Group(), legs:THREE.Object3D[] = []
-    add(new THREE.CapsuleGeometry(.22,.4,6,14),color,0,1.08,0,g)
-    add(new THREE.SphereGeometry(.25,20,16),'#a8714a',0,1.62,0,g)
-    add(new THREE.SphereGeometry(.27,20,10,0,Math.PI*2,0,Math.PI*(name.length%2?.42:.55)),'#17110d',0,1.66,.035,g).rotation.x=.35
-    for (const s of [-1,1]) {
-      add(new THREE.SphereGeometry(.03,8,8),'#140d08',s*.09,1.63,-.235,g)
-      const hip = new THREE.Group(); hip.position.set(s*.12,.78,0); g.add(hip); legs.push(hip)
-      add(new THREE.CapsuleGeometry(.11,.22,4,10),'#2f3b52',0,-.18,0,hip)
-      add(new THREE.CapsuleGeometry(.07,.32,4,8),'#a8714a',0,-.52,0,hip)
-      add(new THREE.BoxGeometry(.16,.06,.3),'#2e6da4',0,-.75,-.05,hip)
-      const arm = new THREE.Group(); arm.position.set(s*.29,1.3,0); arm.rotation.z=s*.18; g.add(arm); legs.push(arm)
-      add(new THREE.CapsuleGeometry(.08,.1,4,8),color,0,-.08,0,arm)
-      add(new THREE.CapsuleGeometry(.055,.4,4,8),'#a8714a',0,-.34,0,arm)
-    }
-    const tag = label(name); tag.position.y=2.2; g.add(tag); scene.add(g)
-    return { g, legs, step:0, tag }
-  }
-
+  const city = edsa(scene,add,block,label)
+  const makeBody = (name:string, ch:number) => { const { g, legs }=body(ch), tag=label(name); tag.position.y=2.2; g.add(tag); scene.add(g); return { g, legs, step:0, tag, tg:-1, swing:0 } }
+  const newTarget = () => input.target = city.npcs[Math.floor(Math.random()*city.npcs.length)].name
+  newTarget()
+  let wasT=false, lastTag=0, steps=0
+  const audio = new AudioContext()
+  const beep = (f:number,d:number,v:number,type:OscillatorType='triangle') => { if (!input.sound) return; const o=audio.createOscillator(), a=audio.createGain(); o.type=type; o.frequency.value=f; a.gain.setValueAtTime(v,audio.currentTime); a.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d); o.connect(a).connect(audio.destination); o.start(); o.stop(audio.currentTime+d) }
+  const hum = audio.createOscillator(), humGain = audio.createGain(); hum.type='sawtooth'; hum.frequency.value=48; hum.connect(humGain).connect(audio.destination); hum.start()
   const pos = new THREE.Vector3((Math.random()-.5)*8,0,(Math.random()-.5)*8), vel = new THREE.Vector3()
   scene.add(cam)
-  for (const s of [-1,1]) add(new THREE.CapsuleGeometry(.055,.4,4,10),'#a8714a',s*.3,-.32,-.5,cam).rotation.set(-1.25,0,s*.2)
+  const hands = [-1,1].map(s=>{ const h=new THREE.Group(); h.position.set(s*.3,-.32,-.55); cam.add(h); add(new THREE.CapsuleGeometry(.05,.34,4,10),'#b97c52',0,0,.1,h).rotation.x=-1.35; add(new THREE.BoxGeometry(.09,.04,.09),'#b97c52',0,.04,-.15,h); for (let f=0;f<4;f++) add(new THREE.BoxGeometry(.018,.022,.08),'#b97c52',-.033+f*.022,.045,-.23,h); add(new THREE.BoxGeometry(.022,.022,.065),'#b97c52',-s*.062,.03,-.16,h).rotation.y=s*.5; return h })
   let yaw=0, pitch=0, vy=0, eye=1.65, bob=0, prev='', raf=0, t0=performance.now()
   let stick:{id:number;x:number;y:number;dx:number;dy:number}|null=null, look:{id:number;x:number;y:number}|null=null
-  const turn = (dx:number,dy:number,s:number) => { yaw-=dx*s; pitch=Math.max(-1.4,Math.min(1.4,pitch-dy*s)) }
+  const turn = (dx:number,dy:number,s:number) => { yaw-=dx*s*input.sens; pitch=Math.max(-1.4,Math.min(1.4,pitch-dy*s*input.sens)) }
   const down = (e:PointerEvent) => { if (e.pointerType==='mouse') { canvas.requestPointerLock(); return }
     if (e.clientX<innerWidth/2) stick={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0}; else look={id:e.pointerId,x:e.clientX,y:e.clientY} }
   const move = (e:PointerEvent) => {
@@ -130,13 +121,24 @@ export function startGame(canvas:HTMLCanvasElement, room:Room) {
     if (pos.y+1.8>roof) { pos.y=roof-1.8; vy=Math.min(vy,0) }
     eye += ((crouch?1:1.65)-eye)*Math.min(1,dt*12); bob += vel.length()*dt*1.8
     cam.position.set(pos.x,pos.y+eye+Math.sin(bob)*.04,pos.z); cam.rotation.set(pitch,yaw,0)
+    city.update(Date.now()/1000)
+    const t = k.has('KeyT')
+    if (t && !wasT && now-lastTag>800) { lastTag=now; room.me.tg++; beep(520,.12,.2,'square')
+      const n = city.npcs.find(n=>n.name===input.target)!
+      if (n.g.position.distanceTo(pos)<2.5) { input.score++; newTarget(); beep(880,.3,.2) } }
+    wasT=t
+    hands[1].position.z = -.55-(now-lastTag<250?.3:0)
+    humGain.gain.value = input.sound?.012:0
+    if (vel.length()>1 && pos.y<=ground+.01 && Math.floor(bob/Math.PI)!==steps) { steps=Math.floor(bob/Math.PI); beep(90,.07,.12) }
     Object.assign(room.me,{ x:pos.x, y:pos.y, z:pos.z, r:yaw })
     for (const [id,p] of Object.entries(s.players)) {
       if (id===room.id) continue
       let o = others.get(id)
-      if (!o) { o={...makeBody(p.name,p.color)}; o.g.position.set(p.x,p.y,p.z); others.set(id,o) }
+      if (!o) { o={...makeBody(p.name,p.ch)}; o.g.position.set(p.x,p.y,p.z); others.set(id,o) }
       const before = o.g.position.clone(); o.g.position.lerp(new THREE.Vector3(p.x,p.y,p.z),Math.min(1,dt*12))
       o.step += o.g.position.distanceTo(before)*4; o.legs.forEach((l,i)=>l.rotation.x=Math.sin(o!.step+[0,1,1,0][i]*Math.PI)*.6)
+      if (p.tg!==o.tg) { if (o.tg>=0) o.swing=now+300; o.tg=p.tg }
+      if (now<o.swing) o.legs[3].rotation.x=1.6
       o.g.rotation.y=p.r; o.g.visible=!p.out; o.tag.material.color.set(id===s.taya?'#ff4a32':'#ffffff')
     }
     others.forEach((o,id)=>{ if (!s.players[id]) { scene.remove(o.g); others.delete(id) } })
@@ -145,6 +147,6 @@ export function startGame(canvas:HTMLCanvasElement, room:Room) {
     renderer.render(scene,cam)
   }
   raf = requestAnimationFrame(frame)
-  return () => { cancelAnimationFrame(raf); input.keys.clear(); document.exitPointerLock(); renderer.dispose()
+  return () => { cancelAnimationFrame(raf); input.keys.clear(); document.exitPointerLock(); renderer.dispose(); audio.close()
     canvas.removeEventListener('pointerdown',down); removeEventListener('pointermove',move); removeEventListener('pointerup',up); removeEventListener('pointercancel',up); removeEventListener('keydown',kd); removeEventListener('keyup',ku) }
 }
